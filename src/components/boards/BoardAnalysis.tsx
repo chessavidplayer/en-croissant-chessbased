@@ -63,6 +63,21 @@ function BoardAnalysis() {
   const autoSave = useAtomValue(autoSaveAtom);
   const { documentDir } = useLoaderData({ from: "/" });
   const boardRef = useRef(null);
+  
+  const annotationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleAnnotationActivity = useCallback(() => {
+    if (annotationTimerRef.current) {
+      clearTimeout(annotationTimerRef.current);
+    }
+    annotationTimerRef.current = setTimeout(() => {
+      if (
+        document.activeElement instanceof HTMLTextAreaElement ||
+        document.activeElement instanceof HTMLInputElement
+      ) {
+        document.activeElement.blur();
+      }
+    }, 1000);
+  }, []);
 
   const store = useContext(TreeStateContext)!;
 
@@ -304,7 +319,7 @@ function BoardAnalysis() {
                   <AnalysisPanel />
                 </Box>
                 <Divider />
-                <Box style={{ flex: "1 1 45%", minHeight: "120px", overflowY: "auto" }}>
+                <Box style={{ flex: "1 1 45%", minHeight: "120px", overflowY: "auto" }} onKeyDownCapture={handleAnnotationActivity}>
                   <AnnotationPanel />
                 </Box>
               </Stack>
