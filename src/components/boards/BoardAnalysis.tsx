@@ -70,11 +70,14 @@ function BoardAnalysis() {
       clearTimeout(annotationTimerRef.current);
     }
     annotationTimerRef.current = setTimeout(() => {
+            const active = document.activeElement;
       if (
-        document.activeElement instanceof HTMLTextAreaElement ||
-        document.activeElement instanceof HTMLInputElement
+        active instanceof HTMLElement &&
+        (active instanceof HTMLTextAreaElement ||
+         active instanceof HTMLInputElement ||
+         active.isContentEditable)
       ) {
-        document.activeElement.blur();
+        active.blur();
       }
     }, 1000);
   }, []);
@@ -319,7 +322,10 @@ function BoardAnalysis() {
                   <AnalysisPanel />
                 </Box>
                 <Divider />
-                <Box style={{ flex: "1 1 45%", minHeight: "120px", overflowY: "auto" }} onKeyDownCapture={handleAnnotationActivity}>
+                <Box style={{ flex: "1 1 45%", minHeight: "120px", overflowY: "auto" }} 
+                  onKeyDownCapture={handleAnnotationActivity} 
+                  onMouseUpCapture={handleAnnotationActivity} 
+                >
                   <AnnotationPanel />
                 </Box>
               </Stack>
