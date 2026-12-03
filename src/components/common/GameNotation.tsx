@@ -203,33 +203,30 @@ resetBlurTimer();
 window.addEventListener("keydown", handleGlobalKeyDown);
 return () => window.removeEventListener("keydown", handleGlobalKeyDown);
 }, [currentNode.comment, setComment, resetBlurTimer]);
-const renderSymbolRow = (symbols: readonly Annotation[]) =>
-React.createElement(
-Group,
-{ gap: 4, wrap: "wrap" },
-symbols.map((annotation) => {
-const info = ANNOTATION_INFO[annotation];
-const isActive = currentNode.annotations.includes(annotation);
-return React.createElement(
-Tooltip,
-{
-key: annotation,
-label: info.translationKey ? t("Annotate." + info.translationKey) : info.name,
-position: "top",
-},
-React.createElement(
-ActionIcon,
-{
-size: "sm",
-onClick: () => setAnnotation(annotation),
-variant: isActive ? "filled" : "default",
-color: isBasicAnnotation(annotation) ? info.color : theme.primaryColor,
-},
-React.createElement(Text, { size: "xs" }, annotation),
-),
-);
-}),
-);
+  const renderSymbolRow = (symbols: readonly Annotation[]) => (
+    <Group gap={4} wrap="wrap">
+      {symbols.map((annotation) => {
+        const info = ANNOTATION_INFO[annotation];
+        const isActive = currentNode.annotations.includes(annotation);
+        return (
+          <Tooltip
+            key={annotation}
+            label={info.translationKey ? t(`Annotate.${info.translationKey}`) : info.name}
+            position="top"
+          >
+            <ActionIcon
+              size="sm"
+              onClick={() => setAnnotation(annotation)}
+              variant={isActive ? "filled" : "default"}
+              color={isBasicAnnotation(annotation) ? info.color : theme.primaryColor}
+            >
+              <Text size="xs">{annotation}</Text>
+            </ActionIcon>
+          </Tooltip>
+        );
+      })}
+    </Group>
+  );
 return (
 <Stack gap={6} p="xs" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
 {renderSymbolRow(NAG_ROW_1)}
