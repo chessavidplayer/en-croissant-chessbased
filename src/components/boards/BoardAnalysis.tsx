@@ -1,4 +1,4 @@
-import { Box, Divider, Paper, Portal, Stack, Tabs } from "@mantine/core";
+import { Box, Paper, Portal, Stack, Tabs } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import {
   IconDatabase,
@@ -36,7 +36,6 @@ import GameNotation from "../common/GameNotation";
 import MoveControls from "../common/MoveControls";
 import { TreeStateContext } from "../common/TreeStateContext";
 import AnalysisPanel from "../panels/analysis/AnalysisPanel";
-import AnnotationPanel from "../panels/annotation/AnnotationPanel";
 import DatabasePanel from "../panels/database/DatabasePanel";
 import InfoPanel from "../panels/info/InfoPanel";
 import PracticePanel from "../panels/practice/PracticePanel";
@@ -64,24 +63,6 @@ function BoardAnalysis() {
   const { documentDir } = useLoaderData({ from: "/" });
   const boardRef = useRef(null);
   
-  const annotationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const handleAnnotationActivity = useCallback(() => {
-    if (annotationTimerRef.current) {
-      clearTimeout(annotationTimerRef.current);
-    }
-    annotationTimerRef.current = setTimeout(() => {
-            const active = document.activeElement;
-      if (
-        active instanceof HTMLElement &&
-        (active instanceof HTMLTextAreaElement ||
-         active instanceof HTMLInputElement ||
-         active.isContentEditable)
-      ) {
-        active.blur();
-      }
-    }, 750);
-  }, []);
-
   const store = useContext(TreeStateContext)!;
 
   const dirty = useStore(store, (s) => s.dirty);
@@ -312,23 +293,12 @@ function BoardAnalysis() {
               </Tabs.Panel>
             )}
 
-            <Tabs.Panel
+              <Tabs.Panel
               value="analysis"
               flex={1}
               style={{ overflowY: "auto", padding: "0.5rem" }}
             >
-              <Stack gap="xs" h="100%">
-                <Box style={{ flex: "1 1 55%", minHeight: "150px", overflowY: "auto" }}>
-                  <AnalysisPanel />
-                </Box>
-                <Divider />
-                <Box style={{ flex: "1 1 45%", minHeight: "120px", overflowY: "auto" }} 
-                  onKeyDownCapture={handleAnnotationActivity} 
-                  onMouseUpCapture={handleAnnotationActivity} 
-                >
-                  <AnnotationPanel />
-                </Box>
-              </Stack>
+              <AnalysisPanel />
             </Tabs.Panel>
 
             {isCompact && (
