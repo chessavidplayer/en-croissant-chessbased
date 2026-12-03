@@ -152,7 +152,7 @@ function GameNotation({ topBar, controls }: { topBar?: boolean; controls?: React
 }
 
 const NAG_ROW_1 = ["!", "?", "!!", "??", "!?", "?!", "=", "∞", "⩲", "⩱", "±", "∓", "+-", "-+"] as const;
-const NAG_ROW_2 = ["N", "↑↑", "↑", "→", "⇆", "=∞", "⊕", "∆", "□ ", "⨀", "⊗"] as const;
+const NAG_ROW_2 = ["N", "↑↑", "↑", "→", "⇆", "=∞", "⊕", "∆", "□", "⨀", "⊗"] as const;
 
 function InlineCommentBar() {
  const { t } = useTranslation();
