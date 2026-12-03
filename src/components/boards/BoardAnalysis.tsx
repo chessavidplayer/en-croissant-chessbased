@@ -79,7 +79,7 @@ function BoardAnalysis() {
       ) {
         active.blur();
       }
-    }, 100);
+    }, 750);
   }, []);
 
   const store = useContext(TreeStateContext)!;
