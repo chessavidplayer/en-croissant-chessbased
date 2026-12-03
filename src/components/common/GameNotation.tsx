@@ -155,8 +155,98 @@ const NAG_ROW_1 = ["!", "?", "!!", "??", "!?", "?!", "=", "∞", "⩲", "⩱", "
 const NAG_ROW_2 = ["N", "↑↑", "↑", "→", "⇆", "=∞", "⊕", "∆", "□ ", "⨀", "⊗"] as const;
 
 function InlineCommentBar() {
-  // Sets up context, store hooks, input ref, and auto-blur timer for live comment typing
-  // Renders two rows of NAG symbols using ANNOTATION_INFO and a compact TextInput for notes
+ const { t } = useTranslation();
+ const theme = useMantineTheme();
+ const store = useContext(TreeStateContext)!;
+ const root = useStore(store, (s) => s.root);
+ const position = useStore(store, (s) => s.position);
+ const setComment = useStore(store, (s) => s.setComment);
+ const setAnnotation = useStore(store, (s) => s.setAnnotation);
+ const currentNode = getNodeAtPath(root, position);
+ const inputRef = useRef(null);
+ const blurTimerRef = useRef<ReturnType | null>(null);
+ const resetBlurTimer = useCallback(() => {
+if (blurTimerRef.current) {
+clearTimeout(blurTimerRef.current);
+}
+blurTimerRef.current = setTimeout(() => {
+if (document.activeElement === inputRef.current) {
+inputRef.current?.blur();
+}
+}, 1000);
+}, []);
+useEffect(() => {
+const handleGlobalKeyDown = (e: KeyboardEvent) => {
+const active = document.activeElement;
+if (
+active instanceof HTMLInputElement ||
+active instanceof HTMLTextAreaElement ||
+(active instanceof HTMLElement && active.isContentEditable)
+) {
+return;
+}
+if (e.ctrlKey || e.altKey || e.metaKey || e.key.length !== 1) {
+return;
+}
+if (e.key === "!" || e.key === "?" || e.key === " ") {
+return;
+}
+e.preventDefault();
+const input = inputRef.current;
+if (input) {
+input.focus();
+const existing = currentNode.comment || "";
+setComment(existing + e.key);
+resetBlurTimer();
+}
+};
+window.addEventListener("keydown", handleGlobalKeyDown);
+return () => window.removeEventListener("keydown", handleGlobalKeyDown);
+}, [currentNode.comment, setComment, resetBlurTimer]);
+const renderSymbolRow = (symbols: readonly Annotation[]) => (
+
+{symbols.map((annotation) => {
+const { translationKey, name, color } = ANNOTATION_INFO[annotation];
+const isActive = currentNode.annotations.includes(annotation);
+return (
+<Tooltip
+key={annotation}
+label={translationKey ? t(Annotate.${translationKey}) : name}
+position="top"
+>
+<ActionIcon
+size="sm"
+onClick={() => setAnnotation(annotation)}
+variant={isActive ? "filled" : "default"}
+color={isBasicAnnotation(annotation) ? color : theme.primaryColor}
+>
+);
+})}
+
+);
+return (
+<Stack gap={6} p="xs" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
+{renderSymbolRow(NAG_ROW_1)}
+{renderSymbolRow(NAG_ROW_2)}
+<TextInput
+ref={inputRef}
+size="xs"
+placeholder={t("Board.Annotate.WriteHere")}
+value={currentNode.comment || ""}
+onChange={(e) => {
+setComment(e.currentTarget.value);
+resetBlurTimer();
+}}
+onKeyDown={(e) => {
+if (e.key === "Escape" || e.key === "Enter") {
+e.currentTarget.blur();
+} else {
+resetBlurTimer();
+          }
+        }}
+      />
+    </Stack>
+  );
 }
 
 function NotationHeader() {
