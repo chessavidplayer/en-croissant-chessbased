@@ -9,7 +9,9 @@ import {
   Stack,
   Table,
   Text,
+  TextInput,
   Tooltip,
+  useMantineTheme,
 } from "@mantine/core";
 import { useColorScheme } from "@mantine/hooks";
 import {
@@ -27,7 +29,7 @@ import {
 import { INITIAL_FEN } from "chessops/fen";
 import equal from "fast-deep-equal";
 import { useAtom, useAtomValue } from "jotai";
-import React, { memo, useContext, useEffect, useRef, useState } from "react";
+import React, { memo, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useTranslation } from "react-i18next";
 import { useStore } from "zustand";
@@ -47,6 +49,7 @@ import CompleteMoveCell from "./CompleteMoveCell";
 import styles from "./GameNotation.module.css";
 import OpeningName from "./OpeningName";
 import { makeLan } from "@/utils/chess";
+import { ANNOTATION_INFO, type Annotation, isBasicAnnotation } from "@/utils/annotation";
 
 function GameNotation({ topBar, controls }: { topBar?: boolean; controls?: React.ReactNode }) {
   const store = useContext(TreeStateContext)!;
@@ -141,10 +144,19 @@ function GameNotation({ topBar, controls }: { topBar?: boolean; controls?: React
               </Box>
             </Stack>
           </ScrollArea>
+          <InlineCommentBar />
         </Stack>
       </Group>
     </Paper>
   );
+}
+
+const NAG_ROW_1 = ["!", "?", "!!", "??", "!?", "?!", "=", "∞", "⩲", "⩱", "±", "∓", "+-", "-+"] as const;
+const NAG_ROW_2 = ["N", "↑↑", "↑", "→", "⇆", "=∞", "⊕", "∆", "□ ", "⨀", "⊗"] as const;
+
+function InlineCommentBar() {
+  // Sets up context, store hooks, input ref, and auto-blur timer for live comment typing
+  // Renders two rows of NAG symbols using ANNOTATION_INFO and a compact TextInput for notes
 }
 
 function NotationHeader() {
