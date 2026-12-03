@@ -163,13 +163,13 @@ function InlineCommentBar() {
  const setComment = useStore(store, (s) => s.setComment);
  const setAnnotation = useStore(store, (s) => s.setAnnotation);
  const currentNode = getNodeAtPath(root, position);
- const inputRef = useRef(null);
- const blurTimerRef = useRef<ReturnType | null>(null);
- const resetBlurTimer = useCallback(() => {
-if (blurTimerRef.current) {
-clearTimeout(blurTimerRef.current);
+ const inputRef = useRef(null as HTMLInputElement | null);
+const blurTimerRef = useRef(null as number | null);
+const resetBlurTimer = useCallback(() => {
+if (blurTimerRef.current !== null) {
+window.clearTimeout(blurTimerRef.current);
 }
-blurTimerRef.current = setTimeout(() => {
+blurTimerRef.current = window.setTimeout(() => {
 if (document.activeElement === inputRef.current) {
 inputRef.current?.blur();
 }
@@ -203,26 +203,32 @@ resetBlurTimer();
 window.addEventListener("keydown", handleGlobalKeyDown);
 return () => window.removeEventListener("keydown", handleGlobalKeyDown);
 }, [currentNode.comment, setComment, resetBlurTimer]);
-const renderSymbolRow = (symbols: readonly Annotation[]) => (
-
-{symbols.map((annotation) => {
-const { translationKey, name, color } = ANNOTATION_INFO[annotation];
+const renderSymbolRow = (symbols: readonly Annotation[]) =>
+React.createElement(
+Group,
+{ gap: 4, wrap: "wrap" },
+symbols.map((annotation) => {
+const info = ANNOTATION_INFO[annotation];
 const isActive = currentNode.annotations.includes(annotation);
-return (
-<Tooltip
-key={annotation}
-label={translationKey ? t(Annotate.${translationKey}) : name}
-position="top"
->
-<ActionIcon
-size="sm"
-onClick={() => setAnnotation(annotation)}
-variant={isActive ? "filled" : "default"}
-color={isBasicAnnotation(annotation) ? color : theme.primaryColor}
->
+return React.createElement(
+Tooltip,
+{
+key: annotation,
+label: info.translationKey ? t("Annotate." + info.translationKey) : info.name,
+position: "top",
+},
+React.createElement(
+ActionIcon,
+{
+size: "sm",
+onClick: () => setAnnotation(annotation),
+variant: isActive ? "filled" : "default",
+color: isBasicAnnotation(annotation) ? info.color : theme.primaryColor,
+},
+React.createElement(Text, { size: "xs" }, annotation),
+),
 );
-})}
-
+}),
 );
 return (
 <Stack gap={6} p="xs" style={{ borderTop: "1px solid var(--mantine-color-default-border)" }}>
