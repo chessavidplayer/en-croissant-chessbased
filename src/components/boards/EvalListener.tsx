@@ -122,7 +122,7 @@ function EngineListener({
   threat: boolean;
 }) {
   const store = useContext(TreeStateContext)!;
-  const setScore = useStore(store, (s) => s.setScore);
+  // const setScore = useStore(store, (s) => s.setScore);
   const activeTab = useAtomValue(activeTabAtom);
 
   const [, setProgress] = useAtom(engineProgressFamily({ engine: engine.id, tab: activeTab! }));
@@ -163,11 +163,13 @@ function EngineListener({
             }
             return newMap;
           });
-          const shouldSetScore =
-            firstEngineWithLines === engine.id || firstEngineWithLines === null;
-          if (shouldSetScore) {
-            setScore(ev[0].score);
-          }
+             // Disabled automatic score stamping on moves during live browsing
+            // const shouldSetScore =
+            //   firstEngineWithLines === engine.id || firstEngineWithLines === null;
+            // if (shouldSetScore) {
+            //   setScore(ev[0].score);
+            // }
+
         });
       }
     });
@@ -176,7 +178,7 @@ function EngineListener({
     };
   }, [
     activeTab,
-    setScore,
+    // setScore,
     settings.enabled,
     isGameOver,
     isCheck,
